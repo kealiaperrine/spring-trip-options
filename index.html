@@ -200,6 +200,7 @@ footer{background:var(--tint);border:0}
 #info .ap{min-height:30px;width:30px;padding:0;border-radius:999px;font-size:17px;font-weight:700;line-height:1;margin-left:8px;border:1px solid light-dark(#8a8a8a,#777)}#info .ap:hover{border-color:var(--ink)}#info .ap.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-size:15px}#info .ap.wh{width:auto;min-height:34px;padding:0 14px;font-size:14px;margin:8px 0 2px;align-self:flex-start}
 #info .ap[hidden]{display:none}
 #rtop>.wb{width:36px;min-height:36px;padding:0;border:0;border-radius:10px;display:grid;place-items:center}#rtop>.wb:hover{background:var(--tint)}#rtop>.wb+.wb{margin-left:-4px}.wb svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#rshare:not(:empty){margin-top:10px;font-size:14px}#rshare p{margin:0}#rurl{display:block;width:100%;margin-top:6px;font:inherit;color:var(--ink);background:var(--card);border:1px solid light-dark(#8a8a8a,#777);border-radius:10px;padding:8px 12px}
 </style></head><body>
 <nav aria-label="Pages"><div class="w" id="nav"></div></nav>
 <main id="m"></main>
@@ -546,7 +547,7 @@ const held=id=>dirty.has(id)||busy.has(id),inn=s.docs.filter(q=>!gone.has(q.id)&
 for(const x of inn)last.set(x.id,body(x));rts=[...inn,...mineOnly];
 if(first||rts.map(q=>q.id+body(q)).sort().join()!==was)merged();else open(cur);
 if(first)[...dirty].forEach(flush)},()=>{clearTimeout(T);if(mode==='wait')mode='off';say('Saving stopped working. Reload the page to try again.');paint()})};
-const merged=()=>{rts.sort((a,b)=>a.id<b.id?-1:1);if(!now())scr='list';open(now()?cur:rts.reduce((a,b)=>!a||b.t>a.t?b:a,null)?.id||null);paint()};
+const merged=()=>{rts.sort((a,b)=>a.id<b.id?-1:1);if(!now())scr='list';open(now()?cur:rts.reduce((a,b)=>!a||b.t>a.t?b:a,null)?.id||null);paint();takeLink()};
 const found=()=>{const q=qy.trim().toLowerCase();return Object.values(PLC).filter(p=>(q||p.k===flt)&&(!q||[p.n,p.t,p.r,P[p.k].n,...INC[p.i],/^Koh /.test(p.n)?'island':''].join(' ').toLowerCase().includes(q)))};
 const resHtml=()=>{const L=found(),q=qy.trim();return Object.entries(GR).map(([k,g])=>{const a=L.filter(p=>gk(p.i)===k);if(!a.length)return'';const on=!!q||unf.has(k),one=g.a.length===1,c=P[g.k].n,sub=g.n===c?'':q?c:VIBE[k]||'';
 return`<li ${gc(g)}><div class="gh"><button class="gx" data-unf="${k}" aria-expanded="${on}"${q?' disabled':''}><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 1l6 5-6 5"/></svg><b>${g.n}</b>${sub?`<span>${sub}</span>`:''}</button><button class="ga" data-add="${one?g.a[0]:g.i}" aria-label="Add ${g.n}${g.n===c?'':`, ${c}`}">+ Add</button></div>${on?`<ul>${a.map(p=>`<li><button data-add="${p.i}" aria-label="Add ${p.n}, ${g.n}"><b>${p.n}</b><span>${p.t}</span><small>${INC[p.i].slice(0,3).join(', ')}</small><i aria-hidden="true">+</i></button></li>`).join('')}</ul>`:''}</li>`}).join('')||'<li class="none">No places match that. Try a city, a country or a word like “temple”.</li>'};
@@ -603,10 +604,10 @@ const moving=L=>L.slice(1).reduce((s,x,j)=>s+way(L[j].i,x.i).reduce((t,e)=>t+doo
 const dropB=(id,n)=>`<button data-drop="${id}" aria-label="${dying===id?'Delete for good':'Delete'} ${esc(n||'Untitled')}">${dying===id?'Delete for good?':'Delete'}</button>`;
 const listHtml=()=>`${mode==='wait'?'<p class="none fine">Loading your saved routes…</p>':''}<div class="cards">${rts.map(x=>{const L=x.stops,t=moving(L);return`<div class="rw"><button class="rc" data-rt="${x.id}"><b>${esc(x.name||'Untitled')}</b>${strip(L)}<span>${L.length?`${nts(nightsOf(L))}, ${L.length} stop${L.length>1?'s':''}`:'No stops yet'}</span>${t?`<span>${dur(t)} between stops</span>`:''}${L.length?`<small>${L.map(q=>inf(q.i).m||inf(q.i).n).join(', ')}</small>`:''}</button>${dropB(x.id,x.name)}</div>`}).join('')}<button class="rc nw" data-new><b>+ New route</b></button></div>`;
 const topHtml=()=>`<div class="vw" role="group" aria-label="View"><button data-vw="route" aria-pressed="${vw==='route'}">Route</button><button data-vw="days" aria-pressed="${vw==='days'}">Day by day</button></div><span class="svd">${esc(msg)}</span><button class="wb" data-min title="Minimize" aria-label="Minimize"><svg viewBox="0 0 14 14" width="16" height="16" aria-hidden="true"><path d="M2 7h10"/></svg></button><button class="wb" data-home title="Close" aria-label="Close this route"><svg viewBox="0 0 14 14" width="16" height="16" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button>`;
-const headHtml=()=>`<input id="rname" aria-label="Route name" maxlength="60" value="${esc(now().name)}" autocomplete="off"><button data-more aria-expanded="${more}">Notes</button><button data-copy>Duplicate</button>${dropB(cur,now().name)}`;
+const headHtml=()=>`<input id="rname" aria-label="Route name" maxlength="60" value="${esc(now().name)}" autocomplete="off"><button data-more aria-expanded="${more}">Notes</button><button data-link>Copy link</button><button data-copy>Duplicate</button>${dropB(cur,now().name)}`;
 const noteHtml=()=>more?`<label for="rnote"><b>Notes for this route</b></label><textarea id="rnote" rows="3" maxlength="5000" placeholder="What you like about it, questions, things to book…">${esc(now().note)}</textarea>`:'';
 const addHtml=()=>addOn?`<div class="add"><div class="ah"><label for="rq"><b>Add a stop</b></label><button data-addon>Done</button></div><input id="rq" type="search" placeholder="Search every country, or pick one below" autocomplete="off" value="${esc(qy)}"><div class="flt" role="group" aria-label="Country">${Object.entries(P).map(([k,p])=>`<button data-flt="${k}" aria-pressed="${k===flt&&!qy.trim()}">${p.n}</button>`).join('')}</div><ul id="res">${resHtml()}</ul></div>`:'';
-const editHtml=()=>`<div class="ownb${addOn?' two':''}">${addHtml()}<div class="mine"><div id="rtop">${topHtml()}</div><div id="rhead">${headHtml()}</div><div id="rnotes">${noteHtml()}</div><div id="tot">${totHtml()}</div><div id="mine">${boxHtml()}</div></div></div>`;
+const editHtml=()=>`<div class="ownb${addOn?' two':''}">${addHtml()}<div class="mine"><div id="rtop">${topHtml()}</div><div id="rhead">${headHtml()}</div><div id="rshare" role="status"></div><div id="rnotes">${noteHtml()}</div><div id="tot">${totHtml()}</div><div id="mine">${boxHtml()}</div></div></div>`;
 // The bar in the corner while the window is shrunk.
 const barUp=()=>{const L=mine;$('bar').innerHTML=now()?`<button data-full aria-label="Open ${esc(now().name||'Untitled')}"><b>${esc(now().name||'Untitled')}</b><span>${msg.startsWith('Not saved')?'Not saved yet':flash?esc(flash):L.length?`${nts(nightsOf(L))}, ${L.length} stop${L.length>1?'s':''}`:'No stops yet'}</span><svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="M1 9l5-6 5 6"/></svg></button><button data-home title="Close" aria-label="Close this route"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button>${strip(L)}`:'';marks()};
 const size=pop=>{const on=scr!=='list'&&!!now(),full=on&&scr==='route';dock.hidden=!on;dock.className=(on?full?'big':'mini':'')+(pop?' pop':'');dock.style.setProperty('--nt',document.querySelector('nav').offsetHeight+'px');document.documentElement.classList.toggle('rfull',full);document.documentElement.classList.toggle('rmini',on&&!full);for(const e of document.body.children)if(e!==dock&&e!==said&&e.tagName!=='NAV')e.inert=full;if($('map'))pic();marks()};
@@ -633,6 +634,20 @@ if(z>=0&&mine[z].i==='@'+g){toPlace(z,i);j=z}
 else{mine.push(c?{i:c.i,n:1}:{i,n:PLC[i].d});j=z+1}}
 const q=mine[j];if(t){if((q.s||[]).length>=40){tell('That stop is full');barUp();return}q.s=[...(q.s||[]),{t}]}
 const m=t?`${t} added under ${inf(q.i).n}`:`${n} added`;tell(m);setMine(m)};
+// Sharing: the link holds the route itself (name, stops, nights, places) after the #, so nothing is stored anywhere. Notes stay out of it.
+const SITE=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?location.href.split('#')[0]:'https://kealiaperrine.github.io/spring-trip-options/';
+const pack=x=>{const j=JSON.stringify([x.name,x.stops.map(q=>[q.i,q.n,(q.s||[]).map(z=>[z.t,z.u||'',z.d||0,z.o||0])])]);return btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unpack=t=>{const[n,L]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt())));return{name:n,stops:L.map(([i,n,s])=>({i,n,s:s.map(([t,u,d,o])=>({t,u,d,o}))}))}};
+const shareUp=async()=>{const box=$('rshare');if(!mine.length){box.innerHTML='<p>Add a stop first, then you can share this route.</p>';return}
+const u=SITE+'#r='+pack(now());let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch{}
+if(!box.isConnected)return;box.innerHTML=`<label for="rurl">${ok?'Link copied.':'Copy this link.'} Whoever opens it gets their own copy of this route, without your notes.</label><input id="rurl" readonly value="${esc(u)}">`;
+if(!ok){$('rurl').focus({preventScroll:true});$('rurl').select();try{if(document.execCommand('copy'))box.firstChild.firstChild.textContent=box.firstChild.textContent.replace('Copy this link.','Link copied.')}catch{}}};
+// Opening a shared link saves a copy here and shows it. The same link twice opens the same route.
+const takeLink=()=>{if(mode==='wait'||!location.hash.startsWith('#r='))return;const t=location.hash.slice(3);history.replaceState(null,'','#routes');let r,raw;
+try{raw=unpack(t);r=clean('x',{...raw,note:''});if(!r.stops.length)throw 0}catch{say('That shared link didn’t work. Ask for a new one.');return}
+tidy();const key=x=>JSON.stringify([x.name,x.stops.map(cp)]),old=rts.find(x=>key(x)===key(r));if(old)open(old.id);else put(make({name:r.name||'Shared route',stops:r.stops}).id);
+shut();vw='route';scr='route';addOn=more=false;go(true);const k=raw.stops.length-r.stops.length;$('rshare').innerHTML=`<p>${old?'You already have this shared route.':'Shared route saved to your routes.'}${k>0?` ${k} stop${k>1?'s are':' is'} missing because this page doesn’t have ${k>1?'them':'it'} yet.`:''}</p>`;$('rtop').querySelector('button').focus({preventScroll:true})};
+addEventListener('hashchange',()=>setTimeout(takeLink));
 // A new route nobody has touched isn't worth keeping.
 const tidy=()=>{const x=now();if(x&&!x.stops.length&&!x.note&&!last.has(x.id)&&!dirty.has(x.id)&&!busy.has(x.id)){rts=rts.filter(r=>r!==x);open(rts.at(-1)?.id||null)}};
 const picker=on=>{addOn=on;qy='';if(on&&mine.length)flt=inf(mine.at(-1).i).k;const y=$('mine').scrollTop;go();$('mine').scrollTop=y};
@@ -668,6 +683,7 @@ else if('home'in d){const id=cur;scr='list';addOn=more=false;qy='';shut();tidy()
 else if('min'in d){shrink();$('bar').querySelector('button').focus({preventScroll:true})}
 else if('full'in d)grow();
 else if('addon'in d){picker(!addOn);if(addOn)$('rq').focus({preventScroll:true});else spare().focus({preventScroll:true})}
+else if('link'in d)shareUp();
 else if('more'in d){more=!more;$('rnotes').innerHTML=noteHtml();b.setAttribute('aria-expanded',more);if(more)$('rnote').focus({preventScroll:true})}
 else if(d.opn){const j=+d.opn,on=opn!==j;shut();if(on)opn=j;$('mine').innerHTML=boxHtml();const l=$('mine').querySelector(`[data-j="${j}"]`);l.querySelector('[data-opn]').focus({preventScroll:true});if(on)l.querySelector('.od').scrollIntoView({block:'nearest'})}
 else if(d.unf){unf.has(d.unf)?unf.delete(d.unf):unf.add(d.unf);const y=$('res').scrollTop;$('res').innerHTML=resHtml();$('res').scrollTop=y;$('res').querySelector(`[data-unf="${d.unf}"]`).focus({preventScroll:true})}
