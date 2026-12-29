@@ -615,17 +615,21 @@ const go=pop=>{shown=cur;listUp();dock.innerHTML=scr!=='list'&&now()?`<div id="b
 let keptY=0;
 const shrink=()=>{if(scr!=='route')return;keptY=$('mine').scrollTop;scr='mini';listUp();barUp();size(true)};
 const grow=()=>{scr='route';size(true);$('mine').scrollTop=keptY;$('rtop').querySelector('[data-min]').focus({preventScroll:true})};
-// Adding from the region map. It goes under the place's own stop, or under the whole city if that is already a stop, or makes a new stop next to others in the same region.
+// Adding from the region map always goes at the end of the route, because stops are in travel order. Only the last section counts as "already there": coming back to a region later starts a new section.
 let flash='',fT;
-const homeOf=i=>{const f=t=>mine.findIndex(t);let j=f(q=>q.i===i);if(j<0)j=f(q=>XT[q.i]&&PLC[q.i].g&&PLC[q.i].g===PLC[i].g);return j};
-const inRt=(i,t)=>{if(scr==='list'||!now())return false;const j=homeOf(i);return j>=0&&(!t||mine.some(q=>(q.i===i||q===mine[j])&&(q.s||[]).some(z=>z.t===t)))};
+const homeOf=i=>{const g=gk(i);let a=mine.length;while(a&&gk(mine[a-1].i)===g)a--;const f=t=>mine.findIndex((q,k)=>k>=a&&t(q)),j=f(q=>q.i===i);return j>=0?j:f(q=>XT[q.i]&&PLC[q.i].g)};
+const holds=(i,t)=>{const g=gk(i);for(let k=mine.length;k--;)if((mine[k].i===i||XT[mine[k].i])&&gk(mine[k].i)===g&&(mine[k].s||[]).some(z=>z.t===t))return mine[k]};
+const inRt=(i,t)=>scr!=='list'&&!!now()&&(t?!!holds(i,t):homeOf(i)>=0);
 // The buttons only show while a route is open.
 const mapB=(i,t='')=>{const off=scr==='list'||!now(),on=inRt(i,t),n=PLC[i].n;return`<button class="${t?'ap':'ap wh'}${on?' on':''}"${off?' hidden':''} data-mi="${i}" data-mt="${esc(t)}" aria-label="${t?`${on?'Remove':'Add'} ${esc(t)} ${on?'from':'to'} your route`:on?`${n} is in your route. Open it.`:`Add ${n} to your route`}" title="${t?on?'In your route. Click to remove':'Add to route':''}">${t?on?'✓':'+':on?'✓ In your route':`+ Add ${n}`}</button>`};
 const marks=()=>{for(const b of document.querySelectorAll('#info [data-mi]')){const f=b===document.activeElement;b.outerHTML=mapB(b.dataset.mi,b.dataset.mt);if(f)[...document.querySelectorAll('#info [data-mi]')].find(x=>x.dataset.mt===b.dataset.mt)?.focus({preventScroll:true})}};
 const tell=t=>{flash=t;clearTimeout(fT);fT=setTimeout(()=>{flash='';if(scr==='mini')barUp()},4000)};
-const mapAdd=(i,t)=>{shut();let j=homeOf(i),nu=j<0;const n=PLC[i].n;
-if(!nu&&t){const own=mine.find(q=>q.i===i&&(q.s||[]).some(z=>z.t===t))||((mine[j].s||[]).some(z=>z.t===t)?mine[j]:null);if(own){own.s=own.s.filter(z=>z.t!==t);tell(`${t} removed`);setMine(`${t} removed from your route`);return}}
-if(nu){const g=gk(i),r=mine.findIndex(q=>q.i==='@'+g);if(r>=0){toPlace(r,i);j=r}else{let e=mine.length;for(let k=mine.length;k--;)if(gk(mine[k].i)===g){e=k+1;break}keep(()=>mine.splice(e,0,{i,n:PLC[i].d}));j=e}}
+const mapAdd=(i,t)=>{shut();const n=PLC[i].n,old=t&&holds(i,t);
+if(old){old.s=old.s.filter(z=>z.t!==t);tell(`${t} removed`);setMine(`${t} removed from your route`);return}
+let j=homeOf(i);if(j<0){const z=mine.length-1,g=gk(i),c=t&&mine.find(q=>XT[q.i]&&gk(q.i)===g);
+if(z>=0&&mine[z].i==='@'+g){toPlace(z,i);j=z}
+// A route that treats the city as one stop comes back to the whole city, for a night to start with.
+else{mine.push(c?{i:c.i,n:1}:{i,n:PLC[i].d});j=z+1}}
 const q=mine[j];if(t){if((q.s||[]).length>=40){tell('That stop is full');barUp();return}q.s=[...(q.s||[]),{t}]}
 const m=t?`${t} added under ${inf(q.i).n}`:`${n} added`;tell(m);setMine(m)};
 // A new route nobody has touched isn't worth keeping.
