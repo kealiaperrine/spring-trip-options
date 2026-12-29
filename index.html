@@ -201,6 +201,7 @@ footer{background:var(--tint);border:0}
 #info .ap[hidden]{display:none}
 #rtop>.wb{width:36px;min-height:36px;padding:0;border:0;border-radius:10px;display:grid;place-items:center}#rtop>.wb:hover{background:var(--tint)}#rtop>.wb+.wb{margin-left:-4px}.wb svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #rshare:not(:empty){margin-top:10px;font-size:14px}#rshare p{margin:0}#rurl{display:block;width:100%;margin-top:6px;font:inherit;color:var(--ink);background:var(--card);border:1px solid light-dark(#8a8a8a,#777);border-radius:10px;padding:8px 12px}
+.route .head p{flex-basis:100%;max-width:none;margin:0}.route:not([open]){padding-block:14px}
 </style></head><body>
 <nav aria-label="Pages"><div class="w" id="nav"></div></nav>
 <main id="m"></main>
@@ -490,13 +491,12 @@ const reveal=e=>{for(;e;e=e.parentElement)if(e.tagName==='DETAILS')e.open=true};
 let len=14;
 const cost=st=>{let a=1000,z=1000;st.forEach(([,n,k],i)=>{const d=n+(i===st.length-1?1:0);a+=d*C[k][0];z+=d*C[k][1]});return[a,z].map(x=>Math.round(x/50)*50)};
 // Routes the reader has minimized, kept while they switch trip length or tabs.
-const mini=new Set();
-$('m').addEventListener('toggle',e=>{const n=e.target.dataset.n;if(n&&e.target.isConnected)mini[e.target.open?'delete':'add'](n)},true);
+// Recommended routes that are open. They all start closed.
+const opened=new Set();
+$('m').addEventListener('toggle',e=>{const n=e.target.dataset.n;if(n&&e.target.isConnected)opened[e.target.open?'add':'delete'](n)},true);
 const routes=()=>hero('routes','Routes','From Seattle in April or May 2027, for about $3,000 each. Put together your own trip, or look through the recommended ones.','<div class="jump"><button data-jump="own">My routes</button><button data-jump="recd">Recommended routes</button></div>')+`<div class="w">${own()}<section id="recd"><h2 tabindex="-1">Recommended routes</h2><p style="margin-top:8px">Each one mixes history, nature and food, with plenty of time to walk around. Choose a stop to read about that place.</p>
 <div class="ctl"><div role="group" aria-label="Trip length">${[10,14].map(n=>`<button id="len${n}" data-len="${n}" aria-pressed="${n===len}">${n} days</button>`).join('')}</div><div><button data-fold="0">Collapse all</button><button data-fold="1">Expand all</button></div></div>
-${R.map((r,ri)=>{const[a,z]=cost(r[len]);return`<details class="route fold" data-n="${r.n}"${mini.has(r.n)?'':' open'}><summary><div class="head"><h2>${r.n}</h2><span><b>${usd(a)}–${usd(z)}</b> each</span></div></summary><p>${r.p}</p><div class="stops">${r[len].map(([p,n,k])=>`<a href="#${k}"${MAPS[k]?` data-stop="${MAPS[k].pl.find(t=>t.n===p).i}"`:''} style="--n:${n};--pc:${PC[k]}"><b>${p}</b>${n} night${n>1?'s':''}</a>`).join('')}</div>${r.d?`<p><b>Highlights:</b> ${r.d}</p>`:''}<p><b>April:</b> ${r.a}<br><b>May:</b> ${r.m}</p><p class="how">${r.how}${z>3000?` <span class="over">The high end goes over $3,000.</span>`:''}</p><button class="tpl" data-tpl="${ri}">Use as a template</button></details>`}).join('')}</section>
-<section><h2>How the costs work</h2><p style="margin-top:8px">Each total is a $1,000 flight plus typical mid-range daily spending per person. Travel between stops may add some, and sharing a room brings it down. A 10-day trip leaves about 8 nights there, and 14 days leaves about 12.</p></section>
-<section><h2>Also considered</h2><p style="margin-top:8px">Bali, Palawan, and Sabah in Borneo. They’re good at this time of year, but lean on beaches, boats and drivers more than walking and trains.</p></section></div>`;
+${R.map((r,ri)=>{const[a,z]=cost(r[len]);return`<details class="route fold" data-n="${r.n}"${opened.has(r.n)?' open':''}><summary><div class="head"><h2>${r.n}</h2><span><b>${usd(a)}–${usd(z)}</b> each, with flight</span><p>${r.p}</p></div></summary><div class="stops">${r[len].map(([p,n,k])=>`<a href="#${k}"${MAPS[k]?` data-stop="${MAPS[k].pl.find(t=>t.n===p).i}"`:''} style="--n:${n};--pc:${PC[k]}"><b>${p}</b>${n} night${n>1?'s':''}</a>`).join('')}</div>${r.d?`<p><b>Highlights:</b> ${r.d}</p>`:''}<p><b>April:</b> ${r.a}<br><b>May:</b> ${r.m}</p><p class="how">${r.how}${z>3000?` <span class="over">The high end goes over $3,000.</span>`:''}</p><button class="tpl" data-tpl="${ri}">Use as a template</button></details>`}).join('')}</section></div>`;
 // Photo preview: opens over the page. Close button, Esc or a click outside closes it.
 const pv=document.createElement('dialog');pv.id='pv';pv.setAttribute('aria-label','Photo');document.body.append(pv);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(b){const k=b.dataset.pv,t=TP[k];pv.innerHTML=`<img src="img/${t[5]}.jpg" alt="${t[0]}"><div><p><b>${t[0]}</b><span class="soft">Photo: ${credit(k)}</span></p><button data-shut>Close</button></div>`;pv.showModal();pv.querySelector('button').focus()}else if(e.target===pv||e.target.closest('[data-shut]'))pv.close()});
